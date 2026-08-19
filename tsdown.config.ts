@@ -18,7 +18,7 @@ export default [
     outDir: "lib",
     external: ["react", "react/jsx-runtime"],
     banner: {
-      js: 'window.__ModuleLoader__.load({ id: "gelomen/glm-vision-plugin", factory: (require) => { var module = { exports: {} }; var exports = module.exports; Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });'
+      js: 'window.__ModuleLoader__.load({ id: "@gelomen/glm-vision-plugin", factory: (require) => { var module = { exports: {} }; var exports = module.exports; Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });'
     },
     footer: {
       js: "return module.exports; } });"
