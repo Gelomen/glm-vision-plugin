@@ -1,0 +1,6 @@
+# glm-vision-plugin 插件补丁：注册 GLM 视觉模型 host 服务行。
+# 安装后重启 dsh web 生效（host 工具与 settings namespace 需重启）。
+- insert:
+    - id: glm-vision
+      name: '@gelomen/glm-vision-plugin'
+      config: {}
