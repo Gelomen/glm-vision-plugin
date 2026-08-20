@@ -1,2 +1,5 @@
 .codegraph/
+.pnpm-store/
+.superpowers/
 node_modules/
+docs/
