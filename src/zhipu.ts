@@ -63,8 +63,9 @@ const MIME_BY_EXT: Record<string, string> = {
  * @param image - 用户/模型给出的图片来源。
  * @returns 可直接放进 image_url.url 的字符串。
  */
-function toImageUrl(image: string): string {
+export function toImageUrl(image: string): string {
   if (/^https?:\/\//i.test(image)) return image;
+  if (/^data:/i.test(image)) return image;
   const p = isAbsolute(image) ? image : resolve(process.cwd(), image);
   const dot = p.lastIndexOf(".");
   const ext = dot >= 0 ? p.slice(dot).toLowerCase() : "";

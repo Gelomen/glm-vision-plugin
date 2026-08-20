@@ -40,7 +40,7 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "test": "vitest run",
+    "test": "vitest run --pool=threads",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build"
   },
