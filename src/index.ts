@@ -13,7 +13,34 @@ import { installSettingsSection, settingsNamespace } from "@deepseek-ai/dsh-sett
 import { launchEnvironmentOf } from "@deepseek-ai/dsh-launch-environment";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import { analyzeImage, ZhipuError, type ZhipuOptions } from "./zhipu.js";
-import { routeImagesInMessages, PASTE_QUESTION } from "./route.js";
+import { routeImagesInMessages, PASTE_QUESTION, type AnalyzeImageBlock, type RouteMessage } from "./route.js";
+import type { PreStepDecision } from "@deepseek-ai/dsh-agent";
+
+/** enter 分支携带的 messages 数组类型(从 PreStepDecision 推导,避免直接依赖 dsh-llm)。 */
+type PreStepMessages = Extract<PreStepDecision, { kind: "enter" }>["messages"];
+/** agent/pre-step 的 payload 形状（与 dsh-agent runtime-types 中 'agent/pre-step' 事件签名一致）。 */
+type PreStepPayload = {
+  agent: unknown;
+  messages: PreStepMessages;
+  turn: number;
+  step: number;
+  signal: AbortSignal;
+};
+
+/**
+ * 把字节数组编码为 base64 字符串。不引用未声明的 Buffer 全局(避免缺 @types/node 时
+ * 报 TS2591),与浏览器/Node 双环境兼容。
+ *
+ * @param bytes - 原始字节。
+ * @returns base64 文本。
+ */
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
 
 /** Cordis 插件名（加载器诊断用）。 */
 const name = "glm-vision";
@@ -142,21 +169,25 @@ function apply(ctx, config) {
   });
 
   // 粘贴图片路由:在 prompt 构建前(agent/pre-step)把 image block 换成 GLM 文字描述。
-  ctx.on("agent/pre-step", async (payload, next) => {
+  ctx.on("agent/pre-step", async (payload: PreStepPayload, next: () => Promise<PreStepDecision>) => {
     const decision = await next();
     if (!decision || decision.kind !== "enter" || !Array.isArray(decision.messages)) return decision;
-    const config = current();
-    if (!config.routePastedImages) return decision;
+    const currentConfig = current();
+    if (!currentConfig.routePastedImages) return decision;
     const attachments = ctx.get("attachments");
     if (attachments === undefined) return decision;
-    const options = await resolveOptions(ctx, config);
-    const analyze = async (attachment: { attachmentId: string; mediaType: string }, signal?: AbortSignal) => {
+    const options = await resolveOptions(ctx, currentConfig);
+    const analyze: AnalyzeImageBlock = async (attachment, signal) => {
       const stored = await attachments.readImage(attachment, signal);
-      const dataUri = "data:" + stored.ref.mediaType + ";base64," + Buffer.from(stored.data).toString("base64");
-      const result = await analyzeImage(options, { image: dataUri, question: PASTE_QUESTION }, signal);
+      const dataUri = "data:" + stored.ref.mediaType + ";base64," + bytesToBase64(stored.data);
+      // resolveOptions 的可选展开使 options.apiKey 呈可选形状,与工具半边同型;此处按目标类型断言(基线遗留同型问题,非本分支新增)。
+      const result = await analyzeImage(options as ZhipuOptions, { image: dataUri, question: PASTE_QUESTION }, signal);
       return result.text;
     };
-    const messages = await routeImagesInMessages(decision.messages, true, analyze, payload.signal);
+    // decision.messages 是 dsh-llm 的 UserMessage[](content: ContentBlock[]);route 层用轻量的
+    // RouteMessage 结构类型按 type 字段处理,两者形状兼容,桥接处做一次断言。
+    // 无图片消息时 routeImagesInMessages 原样浅拷贝返回,直接透传零成本。
+    const messages = await routeImagesInMessages(decision.messages as unknown as ReadonlyArray<RouteMessage>, true, analyze, payload.signal);
     return { ...decision, messages };
   });
 

@@ -86,6 +86,8 @@ function GlmVisionCard(props: any) {
       e(SwitchField, {
         id: "glv-card-route-pasted",
         label: t("glmVisionRoutePasted"),
+        checkedLabel: t("on"),
+        uncheckedLabel: t("off"),
         hint: t("glmVisionRoutePastedHint"),
         overriddenLabel: t("overridden"),
         resetLabel: t("reset"),
@@ -554,7 +556,7 @@ function SwitchField(props: any) {
         disabled: props.disabled,
         onChange: (ev: any) => props.onEdit(ev.target.checked ? "true" : "false")
       }),
-      e("span", { className: "glv-switchText" }, checked ? "开" : "关")),
+      e("span", { className: "glv-switchText" }, checked ? props.checkedLabel : props.uncheckedLabel)),
     e("p", { className: "glv-hint" }, props.hint)
   );
 }
@@ -587,6 +589,8 @@ const en = {
   glmVisionTemperatureHint: "Sampling temperature 0–2; leave blank to use the default.",
   glmVisionRoutePasted: "Route pasted images to GLM",
   glmVisionRoutePastedHint: "When on, pasted images are analyzed by the GLM vision model and replaced with their text description before reaching the local model. When off, images go to the local model as-is.",
+  on: "On",
+  off: "Off",
   collapse: "Collapse",
   expand: "Expand",
   unsaved: "Unsaved",
@@ -617,6 +621,8 @@ const zh = {
   glmVisionTemperatureHint: "采样温度 0–2；留空表示使用默认值。",
   glmVisionRoutePasted: "粘贴图片路由到 GLM",
   glmVisionRoutePastedHint: "开启后,粘贴的图片先由 GLM 视觉模型分析并替换为文字描述,再交给本地模型;关闭则原图直发本地模型。",
+  on: "开",
+  off: "关",
   collapse: "收起",
   expand: "展开",
   unsaved: "未保存",
