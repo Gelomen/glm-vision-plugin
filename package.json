@@ -2,23 +2,45 @@
   "name": "@gelomen/glm-vision-plugin",
   "version": "0.1.3",
   "description": "DSH Web 双面插件：调用智谱 GLM 视觉模型分析图片（analyze_image 工具 + 插件设置卡片）。",
-  "repository": { "type": "git", "url": "git+https://github.com/Gelomen/glm-vision-plugin.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gelomen/glm-vision-plugin.git"
+  },
   "homepage": "https://github.com/Gelomen/glm-vision-plugin",
-  "bugs": { "url": "https://github.com/Gelomen/glm-vision-plugin/issues" },
-  "keywords": ["dsh", "dsh-plugin", "plugin", "zhipu", "glm", "vision", "analyze_image"],
-  "publishConfig": { "access": "public" },
+  "bugs": {
+    "url": "https://github.com/Gelomen/glm-vision-plugin/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "plugin",
+    "zhipu",
+    "glm",
+    "vision",
+    "analyze_image"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "packageManager": "pnpm@11.22.0",
-  "engines": { "node": "^22.19.0 || >=24.0.0" },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
   "main": "lib/index.mjs",
   "exports": {
     ".": "./lib/index.mjs",
     "./client": "./lib/client.cjs",
     "./package.json": "./package.json"
   },
-  "files": ["lib", "cordis.patch.yml", "README.md"],
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsdown",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build"
   },
@@ -41,10 +63,13 @@
     "@types/react": "~18.3.1",
     "react": "^18.2.0",
     "tsdown": "^0.22.2",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.11"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "inject": [
         "@deepseek-ai/dsh-client-connection",
