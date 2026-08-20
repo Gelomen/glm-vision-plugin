@@ -83,6 +83,17 @@ function GlmVisionCard(props: any) {
         onEdit: (text: string) => props.edit("temperature", text),
         onReset: () => props.resetField("temperature")
       }),
+      e(SwitchField, {
+        id: "glv-card-route-pasted",
+        label: t("glmVisionRoutePasted"),
+        hint: t("glmVisionRoutePastedHint"),
+        overriddenLabel: t("overridden"),
+        resetLabel: t("reset"),
+        disabled: !state.writable,
+        ...state.routePastedImages,
+        onEdit: (text: string) => props.edit("routePastedImages", text),
+        onReset: () => props.resetField("routePastedImages")
+      }),
       e("div", { className: "YyYd_a_footer" },
         state.failed ? e("p", { className: "YyYd_a_failed", role: "status" }, t("saveFailed")) : null,
         e("button", {
@@ -148,6 +159,10 @@ const CSS = `
 .glv-btn:hover:not(:disabled){background:var(--dsw-alias-bg-layer-2, rgba(128,128,128,.14))}
 .glv-btn:disabled{cursor:default;opacity:.6}
 .glv-btnPrimary{background:var(--dsw-alias-brand-primary,#4f7cff);border-color:var(--dsw-alias-brand-primary,#4f7cff);color:#fff}
+.glv-switch{align-items:center;gap:8px;display:flex;cursor:pointer}
+.glv-switch input{width:16px;height:16px;accent-color:var(--dsw-alias-brand-primary,#4f7cff);cursor:pointer}
+.glv-switch:disabled{cursor:default;opacity:.6}
+.glv-switchText{font-size:13px;color:var(--dsw-alias-label-secondary,#666)}
 .glv-btnPrimary:hover:not(:disabled){background:var(--dsw-alias-brand-primary,#4f7cff);opacity:.9}
 `;
 function ensureCss() {
@@ -213,6 +228,19 @@ function numberField(field: string): FieldSpec {
       if (trimmed === "") return { kind: "clear" };
       const parsed = Number(trimmed);
       return Number.isFinite(parsed) ? { kind: "set", value: parsed } : undefined;
+    }
+  };
+}
+function booleanField(field: string): FieldSpec {
+  return {
+    field,
+    format: (value) => (value === true ? "true" : value === false ? "false" : ""),
+    parse: (text) => {
+      const trimmed = text.trim();
+      if (trimmed === "") return { kind: "clear" };
+      if (trimmed === "true") return { kind: "set", value: true };
+      if (trimmed === "false") return { kind: "set", value: false };
+      return undefined;
     }
   };
 }
@@ -406,7 +434,7 @@ class GlmVisionCardController {
   constructor(private scope: ScopeLike, private api: ApiLike) {
     this.form = new CardForm(
       scope,
-      [textField("baseURL"), textField("model"), numberField("temperature")],
+      [textField("baseURL"), textField("model"), numberField("temperature"), booleanField("routePastedImages")],
       [{ field: "apiKey", write: (text) => this.writeKey(text) }]
     );
     this.store = this.form.bind(() => this.projection());
@@ -420,6 +448,7 @@ class GlmVisionCardController {
       baseURL: this.form.field("baseURL"),
       model: this.form.field("model"),
       temperature: this.form.field("temperature"),
+      routePastedImages: this.form.field("routePastedImages"),
       apiKey: this.form.field("apiKey"),
       apiKeyConfigured: this.credential.configured,
       apiKeyWritable: this.credential.writable
@@ -508,6 +537,27 @@ function ValueField(props: any) {
     invalid ? e("p", { className: "glv-invalid" }, props.invalidLabel) : e("p", { className: "glv-hint" }, props.hint)
   );
 }
+function SwitchField(props: any) {
+  const checked = props.text === "true";
+  return e(
+    "div",
+    { className: "glv-field" },
+    e("div", { className: "glv-row" },
+      e("label", { className: "glv-label", htmlFor: props.id }, props.label),
+      props.overridden && !props.invalid ? e("span", { className: "glv-badge" }, props.overriddenLabel) : null,
+      props.overridden && !props.invalid ? e("button", { type: "button", className: "glv-reset", onClick: props.onReset }, props.resetLabel) : null),
+    e("label", { className: "glv-switch" },
+      e("input", {
+        id: props.id,
+        type: "checkbox",
+        checked,
+        disabled: props.disabled,
+        onChange: (ev: any) => props.onEdit(ev.target.checked ? "true" : "false")
+      }),
+      e("span", { className: "glv-switchText" }, checked ? "开" : "关")),
+    e("p", { className: "glv-hint" }, props.hint)
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* locale 字典                                                          */
@@ -535,6 +585,8 @@ const en = {
   glmVisionModelHint: "Leave blank to use " + DEFAULT_MODEL + ".",
   glmVisionTemperature: "Temperature",
   glmVisionTemperatureHint: "Sampling temperature 0–2; leave blank to use the default.",
+  glmVisionRoutePasted: "Route pasted images to GLM",
+  glmVisionRoutePastedHint: "When on, pasted images are analyzed by the GLM vision model and replaced with their text description before reaching the local model. When off, images go to the local model as-is.",
   collapse: "Collapse",
   expand: "Expand",
   unsaved: "Unsaved",
@@ -563,6 +615,8 @@ const zh = {
   glmVisionModelHint: "留空则使用 " + DEFAULT_MODEL + "。",
   glmVisionTemperature: "温度",
   glmVisionTemperatureHint: "采样温度 0–2；留空表示使用默认值。",
+  glmVisionRoutePasted: "粘贴图片路由到 GLM",
+  glmVisionRoutePastedHint: "开启后,粘贴的图片先由 GLM 视觉模型分析并替换为文字描述,再交给本地模型;关闭则原图直发本地模型。",
   collapse: "收起",
   expand: "展开",
   unsaved: "未保存",
