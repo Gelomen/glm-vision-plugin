@@ -13,6 +13,7 @@ import { installSettingsSection, settingsNamespace } from "@deepseek-ai/dsh-sett
 import { launchEnvironmentOf } from "@deepseek-ai/dsh-launch-environment";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import { analyzeImage, ZhipuError, type ZhipuOptions } from "./zhipu.js";
+import { routeImagesInMessages, PASTE_QUESTION } from "./route.js";
 
 /** Cordis 插件名（加载器诊断用）。 */
 const name = "glm-vision";
@@ -47,7 +48,9 @@ const Config = z.object({
   /** 视觉模型名。 */
   model: z.string().default(DEFAULT_MODEL),
   /** 采样温度 0..2。 */
-  temperature: z.number().min(0).max(2).default(DEFAULT_TEMPERATURE)
+  temperature: z.number().min(0).max(2).default(DEFAULT_TEMPERATURE),
+  /** 粘贴图片是否路由给 GLM(默认打开)。 */
+  routePastedImages: z.boolean().default(true)
 });
 
 /**
@@ -136,6 +139,25 @@ function apply(ctx, config) {
       current = source;
     },
     onChange: () => {}
+  });
+
+  // 粘贴图片路由:在 prompt 构建前(agent/pre-step)把 image block 换成 GLM 文字描述。
+  ctx.on("agent/pre-step", async (payload, next) => {
+    const decision = await next();
+    if (!decision || decision.kind !== "enter" || !Array.isArray(decision.messages)) return decision;
+    const config = current();
+    if (!config.routePastedImages) return decision;
+    const attachments = ctx.get("attachments");
+    if (attachments === undefined) return decision;
+    const options = await resolveOptions(ctx, config);
+    const analyze = async (attachment: { attachmentId: string; mediaType: string }, signal?: AbortSignal) => {
+      const stored = await attachments.readImage(attachment, signal);
+      const dataUri = "data:" + stored.ref.mediaType + ";base64," + Buffer.from(stored.data).toString("base64");
+      const result = await analyzeImage(options, { image: dataUri, question: PASTE_QUESTION }, signal);
+      return result.text;
+    };
+    const messages = await routeImagesInMessages(decision.messages, true, analyze, payload.signal);
+    return { ...decision, messages };
   });
 
   ctx.systemPrompt.section({
