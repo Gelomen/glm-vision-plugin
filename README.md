@@ -21,7 +21,7 @@ dsh plugin --profile web add @gelomen/glm-vision-plugin
 
 ### 方式二：手动装配
 
-1. 在 `~/.dsh/profiles/web/package.json` 的 `dependencies` 加 `"@gelomen/glm-vision-plugin": "^0.1.3"`；
+1. 在 `~/.dsh/profiles/web/package.json` 的 `dependencies` 加 `"@gelomen/glm-vision-plugin": "^0.2.0"`；
 2. 在 `dsh.profile.bundles` 数组追加 `"@gelomen/glm-vision-plugin"`；
 3. `cd ~/.dsh/profiles/web && pnpm install`，重启 `dsh web`。
 

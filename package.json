@@ -1,7 +1,7 @@
 {
   "name": "@gelomen/glm-vision-plugin",
-  "version": "0.1.3",
-  "description": "DSH Web 双面插件：调用智谱 GLM 视觉模型分析图片（analyze_image 工具 + 插件设置卡片）。",
+  "version": "0.2.0",
+  "description": "DSH Web 插件：调用智谱 GLM 视觉模型分析图片（analyze_image 工具 + 插件设置卡片）。",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Gelomen/glm-vision-plugin.git"
